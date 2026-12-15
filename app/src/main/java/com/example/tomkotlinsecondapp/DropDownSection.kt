@@ -522,7 +522,7 @@ fun DropDownSection(guitarViewModel: GuitarOrder, roomViewModel: RoomViewModel)
                                     contentAlignment = Alignment.Center
                                 ) {
                                     TextButton(
-                                        onClick = { guitarViewModel.readOrderFromFirebase(guitarViewModel.orderDateList?.get(i))
+                                        onClick = { guitarViewModel.readOrderFromFirebase(guitarViewModel.orderDateList?.get(i).toString())
                                                   guitarViewModel.updateOrderState(15, true, guitarViewModel.orderDateList?.get(i).toString()) },
                                         modifier = Modifier.width(150.dp).height(40.dp).background(Color.White, RoundedCornerShape(10.dp)),
                                     )

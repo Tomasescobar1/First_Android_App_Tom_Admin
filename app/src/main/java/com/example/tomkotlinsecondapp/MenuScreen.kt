@@ -399,7 +399,7 @@ import kotlin.time.Duration.Companion.milliseconds
         Box(modifier = Modifier.background(Color.White).width(300.dp).height(40.dp), contentAlignment = Alignment.Center)
         {
             Text(
-                text = "This is the menu screen.",
+                text = "This is the maintenance screen.",
                 color = Color.Black,
                 fontFamily = FontFamily.Monospace,
                 fontWeight = FontWeight.Bold
@@ -482,7 +482,7 @@ import kotlin.time.Duration.Companion.milliseconds
                         horizontalAlignment = Alignment.Start
                     )
                     {
-                        AnimatedVisibility(
+                        /*AnimatedVisibility(
                             visible = localStateManager.maintenancePlacedCheck,
                             enter = slideInVertically(animationSpec = tween(200)){fullHeight -> -fullHeight},
                             exit = slideOutVertically(animationSpec = tween(200){fullHeight -> fullHeight})
@@ -516,7 +516,7 @@ import kotlin.time.Duration.Companion.milliseconds
                                     )
                                 }
                             }
-                        }
+                        }*/
 
                         Box(
                             modifier = Modifier.width(200.dp).height(80.dp).zIndex(1f)
@@ -526,18 +526,29 @@ import kotlin.time.Duration.Companion.milliseconds
                         )
                         {
                             TextButton(
-                                onClick = { localStateManager = localStateManager.copy(checkListToggle = !localStateManager.checkListToggle) },
-                                enabled = slotAvailabilityState,
+                                onClick = {
+                                    //localStateManager = localStateManager.copy(checkListToggle = !localStateManager.checkListToggle)
+
+                                    localStateManager = localStateManager.copy(maintenanceListInd = true)
+                                          },
+                                //enabled = slotAvailabilityState,
                                 modifier = Modifier.background(
                                     Color.White,
                                     RoundedCornerShape(12.dp)
                                 )
                                     .width(150.dp)
                             ) {
-                                if(slotAvailabilityState)
+
+                                Text(
+                                    text = "View Orders",
+                                    color = Color.Black,
+                                    fontFamily = FontFamily.Monospace,
+                                    fontWeight = FontWeight.Bold
+                                )
+                                /*if(slotAvailabilityState)
                                 {
                                     Text(
-                                        text = "Maintenance",
+                                        text = "View Orders",
                                         color = Color.Black,
                                         fontFamily = FontFamily.Monospace,
                                         fontWeight = FontWeight.Bold
@@ -551,7 +562,7 @@ import kotlin.time.Duration.Companion.milliseconds
                                         fontFamily = FontFamily.Monospace,
                                         fontWeight = FontWeight.Bold
                                     )
-                                }
+                                }*/
                             }
                         }
 
@@ -571,7 +582,7 @@ import kotlin.time.Duration.Companion.milliseconds
                                     .width(150.dp)
                             ) {
                                 Text(
-                                    text = "View 3D Models",
+                                    text = "3D Model Section",
                                     color = Color.Black,
                                     fontFamily = FontFamily.Monospace,
                                     fontWeight = FontWeight.Bold
@@ -579,7 +590,7 @@ import kotlin.time.Duration.Companion.milliseconds
                             }
                         }
 
-                        Box(
+                        /*Box(
                             modifier = Modifier.width(200.dp).height(80.dp).zIndex(1f)
                                 .background(colorOffset, RoundedCornerShape(16.dp))
                                 .border(4.dp, Color.Black, RoundedCornerShape(16.dp)),
@@ -602,13 +613,13 @@ import kotlin.time.Duration.Companion.milliseconds
                             )
                             {
                                 Text(
-                                    text = "Test Camera",
+                                    text = "View User Orders",
                                     color = Color.Black,
                                     fontFamily = FontFamily.Monospace,
                                     fontWeight = FontWeight.Bold
                                 )
                             }
-                        }
+                        }*/
                     }
                 }
             }
@@ -617,6 +628,7 @@ import kotlin.time.Duration.Companion.milliseconds
         if(localStateManager.maintenanceListInd)
         {
             AlertDialog(
+                modifier = Modifier.fillMaxWidth(),
                 onDismissRequest = { localStateManager = localStateManager.copy(maintenanceListInd = false) },
                 title = {},
                 text = {
@@ -626,7 +638,7 @@ import kotlin.time.Duration.Companion.milliseconds
                         horizontalAlignment = Alignment.CenterHorizontally,
                     ) {
                         Text(
-                            text = "Placed orders history:",
+                            text = "Orders placed by customers:",
                             lineHeight = 30.sp,
                             fontFamily = FontFamily.Monospace,
                             fontWeight = FontWeight.Bold
@@ -639,7 +651,7 @@ import kotlin.time.Duration.Companion.milliseconds
                                 horizontalAlignment = Alignment.CenterHorizontally
                             )
                             {
-                                for (i in 0 until (guitarViewModel.maintenanceDateList?.size ?: 5)) {
+                                for (i in 0 until (guitarViewModel.userMaintenanceList?.size ?: 5)) {
                                     Box(
                                         modifier = Modifier.width(200.dp).height(80.dp)
                                             .background(Color(66, 203, 245), RoundedCornerShape(16.dp))
@@ -647,13 +659,14 @@ import kotlin.time.Duration.Companion.milliseconds
                                         contentAlignment = Alignment.Center
                                     ) {
                                         TextButton(
-                                            onClick = { guitarViewModel.readOrderFromFirebase(guitarViewModel.maintenanceDateList?.get(i), serviceOption = true)
+                                            onClick = { guitarViewModel.readOrderFromFirebase(guitarViewModel.maintenanceDateList?.get(i).toString(), serviceOption = true,
+                                                userName = guitarViewModel.userDocumentList?.get(i)?: "")
                                                 guitarViewModel.updateOrderState(16, true, guitarViewModel.maintenanceDateList?.get(i).toString()) },
                                             modifier = Modifier.width(150.dp).height(40.dp).background(Color.White, RoundedCornerShape(10.dp)),
                                         )
                                         {
                                             Text(
-                                                text = "${guitarViewModel.maintenanceDateList?.get(i)}",
+                                                text = "${guitarViewModel.userMaintenanceList?.get(i)}",
                                                 lineHeight = 25.sp,
                                                 fontFamily = FontFamily.Monospace,
                                                 color = Color.Black,
@@ -664,12 +677,6 @@ import kotlin.time.Duration.Companion.milliseconds
                                 }
                             }
                         }
-
-                        Text(
-                            text = "Available maintenance slots: $availableMaintenanceSlots",
-                            fontFamily = FontFamily.Monospace,
-                            fontWeight = FontWeight.Bold
-                        )
 
                         Box(
                             modifier = Modifier.width(200.dp).height(80.dp)

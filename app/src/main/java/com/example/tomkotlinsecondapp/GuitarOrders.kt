@@ -179,6 +179,10 @@ class GuitarOrder(application: Application) : AndroidViewModel(application)
 
     var maintenanceDateList: List<String>? = listOf<String>()
 
+    var userMaintenanceList: MutableList<String>? = mutableListOf<String>()
+
+    var userDocumentList: MutableList<String>? = mutableListOf<String>()
+
     var fetchedMaintenanceList: List<String> = listOf<String>()
     var increment = mutableIntStateOf(0)
 
@@ -368,6 +372,8 @@ class GuitarOrder(application: Application) : AndroidViewModel(application)
                             checkSavedDates(true)
 
                             checkSavedDates()
+
+                            readCollectionNamesFromFirestore()
 
                             println("The sign in with Google method worked!!!!, ID token: $idToken")
 
@@ -711,7 +717,7 @@ class GuitarOrder(application: Application) : AndroidViewModel(application)
         }
     }
 
-    fun checkSavedDates(input: Boolean = false)
+    fun checkSavedDates(input: Boolean = false, userInput: String = "")
     {
         viewModelScope.launch {
 
@@ -721,7 +727,7 @@ class GuitarOrder(application: Application) : AndroidViewModel(application)
                 {
                     if(!input)
                     {
-                        val ordersRef = dbOrders.document(uid).collection("User preferences").document("Dates placed").get().await()
+                        val ordersRef = dbOrders.document(userInput).collection("User preferences").document("Dates placed").get().await()
 
                         if (ordersRef.exists())
                         {
@@ -815,10 +821,6 @@ class GuitarOrder(application: Application) : AndroidViewModel(application)
 
     fun readCollectionNamesFromFirestore()
     {
-        var listOfDocuments: List<String>?
-
-        var listOfUsernames: MutableList<String> = mutableListOf<String>()
-
         viewModelScope.launch {
 
             if (currentUser != null && uid != null)
@@ -827,15 +829,15 @@ class GuitarOrder(application: Application) : AndroidViewModel(application)
                 {
                     val userDocuments = dbMaintenance.get().await()
 
-                    listOfDocuments = userDocuments.map{ it.id }
+                    userDocumentList = userDocuments.map{ it.id } as MutableList<String>?
 
-                    userDocuments.forEach{ listOfUsernames.add(it.data.get(key = "Username").toString()) }
+                    userDocuments.forEach{ userMaintenanceList?.add(it.data.get(key = "Username").toString()) }
 
                     Log.d("readCollectionNamesFromFS", "Returned ${userDocuments.size()} documents")
 
-                    for(i in 0 until listOfDocuments.size)
+                    for(i in 0 until (userDocumentList?.size ?: 5))
                     {
-                        println(listOfDocuments[i] + " " + listOfUsernames[i])
+                        println(userDocumentList?.get(i) + " " + userMaintenanceList?.get(i))
                     }
                 }
                 catch (e: Exception)
@@ -1083,24 +1085,24 @@ class GuitarOrder(application: Application) : AndroidViewModel(application)
         }
     }
 
-    fun readOrderFromFirebase(input: String?, input2: Boolean = false, specificOrderParam: String = "", serviceOption: Boolean = false)
+    fun readOrderFromFirebase(input: String = "", input2: Boolean = false, specificOrderParam: String = "", serviceOption: Boolean = false, userName: String = "")
     {
-        if(currentUser != null && uid != null)
+        if(currentUser != null && uid != null && userName != "")
         {
             viewModelScope.launch {
                 try
                 {
-                    if(!serviceOption)
+                    if(!serviceOption && input != "")
                     {
                         if (!input2)
                         {
-                            val dateSnapshot = dbOrders.document(uid).collection(input.toString()).get().await()
+                            val dateSnapshot = dbOrders.document(userName).collection(input).get().await()
 
                             fetchedOrderList = dateSnapshot.documents.map { document -> document.id }
 
                             for (i in 0 until fetchedOrderList.size)
                             {
-                                println("Date $i: ${fetchedOrderList[i]}")
+                                Log.d("readOrderFromFirebase","Date $i: ${fetchedOrderList[i]}")
                             }
 
                             _orderFetchLoad.value = true
@@ -1109,7 +1111,7 @@ class GuitarOrder(application: Application) : AndroidViewModel(application)
                         {
                             if (specificOrderParam != "")
                             {
-                                val orderSnapshot = dbOrders.document(uid).collection(input.toString())
+                                val orderSnapshot = dbOrders.document(uid).collection(input)
                                     .document(specificOrderParam).get().await()
 
                                 if (orderSnapshot.exists())
@@ -1125,7 +1127,7 @@ class GuitarOrder(application: Application) : AndroidViewModel(application)
                     }
                     else
                     {
-                        if (!input2)
+                        if (!input2 && input != "")
                         {
                             val dateSnapshot = dbMaintenance .document(uid).collection(input.toString()).get().await()
 
