@@ -145,6 +145,8 @@ import kotlin.time.Duration.Companion.milliseconds
 
     var nameStorage by remember { mutableStateOf("") }
 
+    var localUserNameTag by remember { mutableStateOf("") }
+
     var descriptionStorage by remember{ mutableStateOf("") }
 
     val maintenanceMapList = remember { mutableStateMapOf<String, Any>() }
@@ -420,7 +422,7 @@ import kotlin.time.Duration.Companion.milliseconds
                         indication = null
                     )
                     {
-                        guitarViewModel.checkSavedDates(true)
+                        //guitarViewModel.checkSavedDates(true)
                         guitarViewModel.checkSlotAvailability(true)
                         localStateManager = localStateManager.copy(depSideBar = !localStateManager.depSideBar)
                     }
@@ -659,10 +661,18 @@ import kotlin.time.Duration.Companion.milliseconds
                                         contentAlignment = Alignment.Center
                                     ) {
                                         TextButton(
-                                            onClick = { guitarViewModel.readOrderFromFirebase(guitarViewModel.maintenanceDateList?.get(i).toString(), serviceOption = true,
-                                                userName = guitarViewModel.userDocumentList?.get(i)?: "")
-                                                guitarViewModel.updateOrderState(16, true, guitarViewModel.maintenanceDateList?.get(i).toString()) },
+                                            onClick = {
+
+                                                guitarViewModel.checkSavedDates(true, guitarViewModel.userDocumentList?.get(i)?: "")
+
+                                                localUserNameTag = guitarViewModel.userMaintenanceList?.get(i).toString()
+                                                //guitarViewModel.readOrderFromFirebase(input = guitarViewModel.maintenanceDateList?.get(i).toString(), serviceOption = true,
+                                                //userDoc = guitarViewModel.userDocumentList?.get(i)?: "")
+                                                //guitarViewModel.updateOrderState(16, true, guitarViewModel.maintenanceDateList?.get(i).toString())
+
+                                                      },
                                             modifier = Modifier.width(150.dp).height(40.dp).background(Color.White, RoundedCornerShape(10.dp)),
+
                                         )
                                         {
                                             Text(
@@ -687,6 +697,92 @@ import kotlin.time.Duration.Companion.milliseconds
                         {
                             TextButton(
                                 onClick = { localStateManager = localStateManager.copy(maintenanceListInd = false) },
+                                modifier = Modifier.background(
+                                    Color.White,
+                                    RoundedCornerShape(12.dp)
+                                )
+                                    .width(150.dp)
+                            ) {
+                                Text(
+                                    text = "Confirm",
+                                    color = Color.Black,
+                                    fontFamily = FontFamily.Monospace,
+                                    fontWeight = FontWeight.Bold
+                                )
+                            }
+
+                        }
+                    }
+
+                },
+                confirmButton = {}
+            )
+        }
+
+        if(localStateManager.maintenancePlacedCheck)
+        {
+            AlertDialog(
+                onDismissRequest = { localStateManager = localStateManager.copy(maintenanceListInd = false) },
+                title = {},
+                text = {
+                    Column(
+                        modifier = Modifier.height(600.dp).width(450.dp),
+                        verticalArrangement = Arrangement.SpaceBetween,
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                    ) {
+                        Text(
+                            text = "Orders placed by $localUserNameTag:",
+                            lineHeight = 30.sp,
+                            fontFamily = FontFamily.Monospace,
+                            fontWeight = FontWeight.Bold
+                        )
+
+                        Box(modifier = Modifier.fillMaxWidth().height(420.dp), contentAlignment = Alignment.TopCenter)
+                        {
+                            Column(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalAlignment = Alignment.CenterHorizontally
+                            )
+                            {
+                                for (i in 0 until (guitarViewModel.maintenanceDateList?.size ?: 5)) {
+                                    Box(
+                                        modifier = Modifier.width(200.dp).height(80.dp)
+                                            .background(Color(66, 203, 245), RoundedCornerShape(16.dp))
+                                            .border(4.dp, Color.Black, RoundedCornerShape(16.dp)),
+                                        contentAlignment = Alignment.Center
+                                    ) {
+                                        TextButton(
+                                            onClick = { guitarViewModel.readOrderFromFirebase(guitarViewModel.maintenanceDateList!![i], serviceOption = true,
+                                                userDoc = guitarViewModel.userDocumentList!![i])
+                                                guitarViewModel.updateOrderState(16, true, guitarViewModel.maintenanceDateList!![i]) },
+                                            modifier = Modifier.width(150.dp).height(40.dp).background(Color.White, RoundedCornerShape(10.dp)),
+                                        )
+                                        {
+                                            Text(
+                                                text = guitarViewModel.maintenanceDateList!![i],
+                                                lineHeight = 25.sp,
+                                                fontFamily = FontFamily.Monospace,
+                                                color = Color.Black,
+                                                fontWeight = FontWeight.Bold
+                                            )
+                                        }
+                                    }
+                                }
+                            }
+                        }
+
+                        Box(
+                            modifier = Modifier.width(200.dp).height(80.dp)
+                                .background(Color(66, 203, 245), RoundedCornerShape(16.dp))
+                                .border(4.dp, Color.Black, RoundedCornerShape(16.dp)),
+                            contentAlignment = Alignment.Center
+                        )
+                        {
+                            TextButton(
+                                onClick = {
+                                    localStateManager = localStateManager.copy(maintenancePlacedCheck = false)
+                                    guitarViewModel.updateOrderState(21, false)
+                                          },
                                 modifier = Modifier.background(
                                     Color.White,
                                     RoundedCornerShape(12.dp)

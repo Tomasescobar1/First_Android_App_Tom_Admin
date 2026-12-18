@@ -177,13 +177,13 @@ class GuitarOrder(application: Application) : AndroidViewModel(application)
 
     var fetchedOrderList: List<String> = listOf<String>()
 
-    var maintenanceDateList: List<String>? = listOf<String>()
+    var maintenanceDateList: MutableList<String>? = mutableListOf<String>()
 
     var userMaintenanceList: MutableList<String>? = mutableListOf<String>()
 
     var userDocumentList: MutableList<String>? = mutableListOf<String>()
 
-    var fetchedMaintenanceList: List<String> = listOf<String>()
+    var fetchedMaintenanceList: MutableList<String> = mutableListOf<String>()
     var increment = mutableIntStateOf(0)
 
     var maintenanceFetchedMap: MutableMap<String, Any>? = mutableMapOf<String, Any>()
@@ -584,6 +584,10 @@ class GuitarOrder(application: Application) : AndroidViewModel(application)
             20 -> {
                 _existingUserCheck.value = false
             }
+
+            21 -> {
+                _userMaintenanceView.value = false
+            }
         }
     }
 
@@ -750,18 +754,22 @@ class GuitarOrder(application: Application) : AndroidViewModel(application)
                     }
                     else
                     {
-                        val maintenanceRef = dbMaintenance.document(uid).collection("User preferences").document("Dates placed").get().await()
+                        val maintenanceRef = dbMaintenance.document(userInput).collection("User preferences").document("Dates placed").get().await()
 
                         if(maintenanceRef.exists())
                         {
-                            maintenanceDateList = maintenanceRef.get("Date Items") as? List<String>
+                            maintenanceDateList = maintenanceRef.get("Date Items") as MutableList<String>?
 
                             if(maintenanceDateList?.size != 0)
                             {
+                                Log.d("checkSavedDates", "maintenanceDateList is not empty.")
+
                                 for (i in 0 until (maintenanceDateList?.size ?: 5))
                                 {
                                     if(maintenanceDateList?.get(i) != null)
                                     {
+                                        Log.d("checkSavedDates", maintenanceDateList!![i])
+
                                         _userMaintenanceView.value = true
 
                                         break
@@ -837,7 +845,7 @@ class GuitarOrder(application: Application) : AndroidViewModel(application)
 
                     for(i in 0 until (userDocumentList?.size ?: 5))
                     {
-                        println(userDocumentList?.get(i) + " " + userMaintenanceList?.get(i))
+                        Log.d("readCollectionNamesFromFS", "Returned ${userDocumentList?.get(i) + " " + userMaintenanceList?.get(i)} document")
                     }
                 }
                 catch (e: Exception)
@@ -1085,9 +1093,9 @@ class GuitarOrder(application: Application) : AndroidViewModel(application)
         }
     }
 
-    fun readOrderFromFirebase(input: String = "", input2: Boolean = false, specificOrderParam: String = "", serviceOption: Boolean = false, userName: String = "")
+    fun readOrderFromFirebase(input: String = "", input2: Boolean = false, specificOrderParam: String = "", serviceOption: Boolean = false, userDoc: String = "")
     {
-        if(currentUser != null && uid != null && userName != "")
+        if(currentUser != null && uid != null && userDoc != "")
         {
             viewModelScope.launch {
                 try
@@ -1096,7 +1104,7 @@ class GuitarOrder(application: Application) : AndroidViewModel(application)
                     {
                         if (!input2)
                         {
-                            val dateSnapshot = dbOrders.document(userName).collection(input).get().await()
+                            val dateSnapshot = dbOrders.document(userDoc).collection(input).get().await()
 
                             fetchedOrderList = dateSnapshot.documents.map { document -> document.id }
 
@@ -1111,7 +1119,7 @@ class GuitarOrder(application: Application) : AndroidViewModel(application)
                         {
                             if (specificOrderParam != "")
                             {
-                                val orderSnapshot = dbOrders.document(uid).collection(input)
+                                val orderSnapshot = dbOrders.document(userDoc).collection(input)
                                     .document(specificOrderParam).get().await()
 
                                 if (orderSnapshot.exists())
@@ -1129,13 +1137,13 @@ class GuitarOrder(application: Application) : AndroidViewModel(application)
                     {
                         if (!input2 && input != "")
                         {
-                            val dateSnapshot = dbMaintenance .document(uid).collection(input.toString()).get().await()
+                            val dateSnapshot = dbMaintenance.document(userDoc).collection(input).get().await()
 
-                            fetchedMaintenanceList = dateSnapshot.documents.map { document -> document.id }
+                            fetchedMaintenanceList = dateSnapshot.documents.map { document -> document.id } as MutableList<String>
 
                             for (i in 0 until fetchedMaintenanceList.size)
                             {
-                                println("Date $i: ${fetchedMaintenanceList[i]}")
+                                Log.d("readOrderFromFirebase","Date $i: ${fetchedMaintenanceList[i]}")
                             }
 
                             _maintenanceFetchLoad.value = true
@@ -1144,7 +1152,7 @@ class GuitarOrder(application: Application) : AndroidViewModel(application)
                         {
                             if (specificOrderParam != "")
                             {
-                                val maintenanceSnapshot = dbMaintenance.document(uid).collection(input.toString()).document(specificOrderParam).get().await()
+                                val maintenanceSnapshot = dbMaintenance.document(userDoc).collection(input).document(specificOrderParam).get().await()
 
                                 if (maintenanceSnapshot.exists())
                                 {
