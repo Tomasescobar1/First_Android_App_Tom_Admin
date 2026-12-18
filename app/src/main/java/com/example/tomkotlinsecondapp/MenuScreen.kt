@@ -464,13 +464,13 @@ import kotlin.time.Duration.Companion.milliseconds
                     buttonSizeOffset = 0.0
                 }
 
-                LaunchedEffect(localStateManager.maintenanceListInd)
+                /*LaunchedEffect(localStateManager.maintenanceListInd)
                 {
                     if(localStateManager.maintenanceListInd)
                     {
                         guitarViewModel.checkSavedDates(true)
                     }
-                }
+                }*/
 
                 AnimatedVisibility(
                     visible = localStateManager.depSideBar,
@@ -752,8 +752,8 @@ import kotlin.time.Duration.Companion.milliseconds
                                         contentAlignment = Alignment.Center
                                     ) {
                                         TextButton(
-                                            onClick = { guitarViewModel.readOrderFromFirebase(guitarViewModel.maintenanceDateList!![i], serviceOption = true,
-                                                userDoc = guitarViewModel.userDocumentList!![i])
+                                            onClick = { guitarViewModel.readOrderFromFirebase(guitarViewModel.maintenanceDateList?.get(i).toString(), serviceOption = true,
+                                                userDoc = guitarViewModel.userDocumentList?.get(i).toString())
                                                 guitarViewModel.updateOrderState(16, true, guitarViewModel.maintenanceDateList!![i]) },
                                             modifier = Modifier.width(150.dp).height(40.dp).background(Color.White, RoundedCornerShape(10.dp)),
                                         )
@@ -812,8 +812,13 @@ import kotlin.time.Duration.Companion.milliseconds
                 title = {Text("Maintenance placed on ${localDateIndicator}:", fontFamily = FontFamily.Monospace, fontWeight = FontWeight.Bold)},
                 text = {Column(modifier = Modifier.fillMaxWidth(), verticalArrangement = Arrangement.Top, horizontalAlignment = Alignment.CenterHorizontally)
                 {
+
+                    println("fetchedMaintenanceList: ${guitarViewModel.fetchedMaintenanceList}")
+
                     for(i in 0 until guitarViewModel.fetchedMaintenanceList.size)
                     {
+                        //println("fetchedMaintenanceList: ${guitarViewModel.fetchedMaintenanceList}")
+
                         Box(
                             Modifier.background(Color(66, 203, 245), RoundedCornerShape(10.dp)).width(170.dp).height(55.dp)
                                 .border(3.dp, Color.Black, RoundedCornerShape(10.dp)), contentAlignment = Alignment.Center

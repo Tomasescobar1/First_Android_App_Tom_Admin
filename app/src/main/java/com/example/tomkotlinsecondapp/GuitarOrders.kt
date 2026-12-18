@@ -789,7 +789,7 @@ class GuitarOrder(application: Application) : AndroidViewModel(application)
                 }
                 catch (e: Exception)
                 {
-                    println("Unable to fetch placed dates.")
+                    Log.d("checkSavedDates","Unable to fetch placed dates.", e)
                 }
             }
         }
@@ -1141,9 +1141,16 @@ class GuitarOrder(application: Application) : AndroidViewModel(application)
 
                             fetchedMaintenanceList = dateSnapshot.documents.map { document -> document.id } as MutableList<String>
 
-                            for (i in 0 until fetchedMaintenanceList.size)
+                            if(!fetchedMaintenanceList.isEmpty())
                             {
-                                Log.d("readOrderFromFirebase","Date $i: ${fetchedMaintenanceList[i]}")
+                                for (i in 0 until fetchedMaintenanceList.size)
+                                {
+                                    Log.d("readOrderFromFirebase", "Date $i: ${fetchedMaintenanceList[i]}")
+                                }
+                            }
+                            else
+                            {
+                                Log.d("readOrderFromFirebase", "Order list is empty :(")
                             }
 
                             _maintenanceFetchLoad.value = true
