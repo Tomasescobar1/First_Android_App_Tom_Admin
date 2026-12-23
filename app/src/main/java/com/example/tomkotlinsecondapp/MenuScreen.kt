@@ -147,6 +147,8 @@ import kotlin.time.Duration.Companion.milliseconds
 
     var localUserNameTag by remember { mutableStateOf("") }
 
+    var localUserDoc by remember { mutableStateOf("") }
+
     var descriptionStorage by remember{ mutableStateOf("") }
 
     val maintenanceMapList = remember { mutableStateMapOf<String, Any>() }
@@ -547,24 +549,6 @@ import kotlin.time.Duration.Companion.milliseconds
                                     fontFamily = FontFamily.Monospace,
                                     fontWeight = FontWeight.Bold
                                 )
-                                /*if(slotAvailabilityState)
-                                {
-                                    Text(
-                                        text = "View Orders",
-                                        color = Color.Black,
-                                        fontFamily = FontFamily.Monospace,
-                                        fontWeight = FontWeight.Bold
-                                    )
-                                }
-                                else
-                                {
-                                    Text(
-                                        text = "Orders full",
-                                        color = Color.Black,
-                                        fontFamily = FontFamily.Monospace,
-                                        fontWeight = FontWeight.Bold
-                                    )
-                                }*/
                             }
                         }
 
@@ -591,37 +575,6 @@ import kotlin.time.Duration.Companion.milliseconds
                                 )
                             }
                         }
-
-                        /*Box(
-                            modifier = Modifier.width(200.dp).height(80.dp).zIndex(1f)
-                                .background(colorOffset, RoundedCornerShape(16.dp))
-                                .border(4.dp, Color.Black, RoundedCornerShape(16.dp)),
-                            contentAlignment = Alignment.Center
-                        )
-                        {
-                            TextButton(
-                                onClick = {
-                                    //localStateManager = localStateManager.copy(cameraToggle = true)
-
-                                    guitarViewModel.readCollectionNamesFromFirestore()
-
-                                          },
-                                enabled = true,
-                                modifier = Modifier.background(
-                                    Color.White,
-                                    RoundedCornerShape(12.dp)
-                                )
-                                    .width(150.dp)
-                            )
-                            {
-                                Text(
-                                    text = "View User Orders",
-                                    color = Color.Black,
-                                    fontFamily = FontFamily.Monospace,
-                                    fontWeight = FontWeight.Bold
-                                )
-                            }
-                        }*/
                     }
                 }
             }
@@ -661,16 +614,9 @@ import kotlin.time.Duration.Companion.milliseconds
                                         contentAlignment = Alignment.Center
                                     ) {
                                         TextButton(
-                                            onClick = {
-
-                                                guitarViewModel.checkSavedDates(true, guitarViewModel.userDocumentList?.get(i)?: "")
-
+                                            onClick = { guitarViewModel.checkSavedDates(true, guitarViewModel.userDocumentList?.get(i)?: "")
                                                 localUserNameTag = guitarViewModel.userMaintenanceList?.get(i).toString()
-                                                //guitarViewModel.readOrderFromFirebase(input = guitarViewModel.maintenanceDateList?.get(i).toString(), serviceOption = true,
-                                                //userDoc = guitarViewModel.userDocumentList?.get(i)?: "")
-                                                //guitarViewModel.updateOrderState(16, true, guitarViewModel.maintenanceDateList?.get(i).toString())
-
-                                                      },
+                                                localUserDoc = guitarViewModel.userDocumentList?.get(i).toString() },
                                             modifier = Modifier.width(150.dp).height(40.dp).background(Color.White, RoundedCornerShape(10.dp)),
 
                                         )
@@ -752,8 +698,8 @@ import kotlin.time.Duration.Companion.milliseconds
                                         contentAlignment = Alignment.Center
                                     ) {
                                         TextButton(
-                                            onClick = { guitarViewModel.readOrderFromFirebase(guitarViewModel.maintenanceDateList?.get(i).toString(), serviceOption = true,
-                                                userDoc = guitarViewModel.userDocumentList?.get(i).toString())
+                                            onClick = { guitarViewModel.readOrderFromFirebase(guitarViewModel.maintenanceDateList!![i], serviceOption = true,
+                                                userDoc = localUserDoc)
                                                 guitarViewModel.updateOrderState(16, true, guitarViewModel.maintenanceDateList!![i]) },
                                             modifier = Modifier.width(150.dp).height(40.dp).background(Color.White, RoundedCornerShape(10.dp)),
                                         )

@@ -1097,6 +1097,8 @@ class GuitarOrder(application: Application) : AndroidViewModel(application)
     {
         if(currentUser != null && uid != null && userDoc != "")
         {
+            fetchedMaintenanceList.clear()
+
             viewModelScope.launch {
                 try
                 {
@@ -1106,7 +1108,7 @@ class GuitarOrder(application: Application) : AndroidViewModel(application)
                         {
                             val dateSnapshot = dbOrders.document(userDoc).collection(input).get().await()
 
-                            fetchedOrderList = dateSnapshot.documents.map { document -> document.id }
+                            fetchedOrderList = dateSnapshot.documents.map { document -> document.id } as MutableList<String>
 
                             for (i in 0 until fetchedOrderList.size)
                             {
@@ -1139,13 +1141,16 @@ class GuitarOrder(application: Application) : AndroidViewModel(application)
                         {
                             val dateSnapshot = dbMaintenance.document(userDoc).collection(input).get().await()
 
-                            fetchedMaintenanceList = dateSnapshot.documents.map { document -> document.id } as MutableList<String>
+                            for(document in dateSnapshot.documents)
+                            {
+                                fetchedMaintenanceList.add(document.id)
+                            }
 
                             if(!fetchedMaintenanceList.isEmpty())
                             {
                                 for (i in 0 until fetchedMaintenanceList.size)
                                 {
-                                    Log.d("readOrderFromFirebase", "Date $i: ${fetchedMaintenanceList[i]}")
+                                    Log.d("readOrderFromFirebase_M", "Date $i: ${fetchedMaintenanceList[i]}")
                                 }
                             }
                             else
