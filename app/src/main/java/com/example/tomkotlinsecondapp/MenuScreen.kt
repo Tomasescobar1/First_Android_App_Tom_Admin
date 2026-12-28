@@ -1,5 +1,6 @@
 package com.example.tomkotlinsecondapp
 
+import android.util.Log
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.tween
@@ -111,10 +112,6 @@ import kotlin.time.Duration.Companion.milliseconds
 
     val maintenanceLoading by guitarViewModel.maintenanceLoading.collectAsStateWithLifecycle()
 
-    val authLoadingState by guitarViewModel.authLoadingState.collectAsStateWithLifecycle()
-
-    val authState by guitarViewModel.authState.collectAsStateWithLifecycle()
-
     val maintenancePlaced by guitarViewModel.userMaintenanceView.collectAsStateWithLifecycle()
 
     val existingUser by guitarViewModel.existingUserCheck.collectAsStateWithLifecycle()
@@ -126,10 +123,6 @@ import kotlin.time.Duration.Companion.milliseconds
     val offlineState by guitarViewModel.isOffline.collectAsStateWithLifecycle()
 
     val fetchedMaintenance by guitarViewModel.maintenanceSpecs.collectAsStateWithLifecycle()
-
-    val availableMaintenanceSlots by guitarViewModel.maintenanceSlotAmount.collectAsStateWithLifecycle()
-
-    val slotAvailabilityState by guitarViewModel.maintenanceSlotState.collectAsStateWithLifecycle()
 
     val specificMaintenanceDoc by guitarViewModel.specificMaintenanceDoc.collectAsStateWithLifecycle()
 
@@ -466,14 +459,6 @@ import kotlin.time.Duration.Companion.milliseconds
                     buttonSizeOffset = 0.0
                 }
 
-                /*LaunchedEffect(localStateManager.maintenanceListInd)
-                {
-                    if(localStateManager.maintenanceListInd)
-                    {
-                        guitarViewModel.checkSavedDates(true)
-                    }
-                }*/
-
                 AnimatedVisibility(
                     visible = localStateManager.depSideBar,
                     enter = slideInHorizontally(animationSpec = tween(200)) { fullWidth -> -fullWidth },
@@ -486,42 +471,6 @@ import kotlin.time.Duration.Companion.milliseconds
                         horizontalAlignment = Alignment.Start
                     )
                     {
-                        /*AnimatedVisibility(
-                            visible = localStateManager.maintenancePlacedCheck,
-                            enter = slideInVertically(animationSpec = tween(200)){fullHeight -> -fullHeight},
-                            exit = slideOutVertically(animationSpec = tween(200){fullHeight -> fullHeight})
-                        )
-                        {
-                            Box(
-                                modifier = Modifier.width(200.dp).height(80.dp).zIndex(1f)
-                                    .background(colorOffset, RoundedCornerShape(16.dp))
-                                    .border(4.dp, Color.Black, RoundedCornerShape(16.dp)),
-                                contentAlignment = Alignment.Center
-                            )
-                            {
-                                TextButton(
-                                    onClick = {
-                                        localStateManager = localStateManager.copy(maintenanceListInd = true)
-                                        guitarViewModel.checkSlotAvailability(true)
-                                              },
-                                    modifier = Modifier.background(
-                                        Color.White,
-                                        RoundedCornerShape(12.dp)
-                                    )
-                                        .width(150.dp)
-                                ) {
-                                    Text(
-                                        text = "View maintenance orders",
-                                        textAlign = TextAlign.Center,
-                                        color = Color.Black,
-                                        fontFamily = FontFamily.Monospace,
-                                        fontWeight = FontWeight.Bold,
-                                        fontSize = 11.sp
-                                    )
-                                }
-                            }
-                        }*/
-
                         Box(
                             modifier = Modifier.width(200.dp).height(80.dp).zIndex(1f)
                                 .background(colorOffset, RoundedCornerShape(16.dp))
@@ -530,12 +479,7 @@ import kotlin.time.Duration.Companion.milliseconds
                         )
                         {
                             TextButton(
-                                onClick = {
-                                    //localStateManager = localStateManager.copy(checkListToggle = !localStateManager.checkListToggle)
-
-                                    localStateManager = localStateManager.copy(maintenanceListInd = true)
-                                          },
-                                //enabled = slotAvailabilityState,
+                                onClick = { localStateManager = localStateManager.copy(maintenanceListInd = true) },
                                 modifier = Modifier.background(
                                     Color.White,
                                     RoundedCornerShape(12.dp)
@@ -763,8 +707,6 @@ import kotlin.time.Duration.Companion.milliseconds
 
                     for(i in 0 until guitarViewModel.fetchedMaintenanceList.size)
                     {
-                        //println("fetchedMaintenanceList: ${guitarViewModel.fetchedMaintenanceList}")
-
                         Box(
                             Modifier.background(Color(66, 203, 245), RoundedCornerShape(10.dp)).width(170.dp).height(55.dp)
                                 .border(3.dp, Color.Black, RoundedCornerShape(10.dp)), contentAlignment = Alignment.Center
@@ -772,8 +714,8 @@ import kotlin.time.Duration.Companion.milliseconds
                         {
                             TextButton(
                                 onClick = {
-                                    guitarViewModel.readOrderFromFirebase(localDateIndicator, true, guitarViewModel.fetchedMaintenanceList[i], true)
-                                    guitarViewModel.updateOrderState(16, false, guitarViewModel.fetchedMaintenanceList[i])
+                                    Log.d("orderButtonPressed",localUserDoc)
+                                    guitarViewModel.readOrderFromFirebase(localDateIndicator, true, guitarViewModel.fetchedMaintenanceList[i], true, localUserDoc)
                                 },
                                 modifier = Modifier.background(Color.White, RoundedCornerShape(10.dp))
                                     .width(140.dp).height(35.dp)
@@ -821,7 +763,7 @@ import kotlin.time.Duration.Companion.milliseconds
                 text = {Column(modifier = Modifier.fillMaxWidth(), verticalArrangement = Arrangement.Top, horizontalAlignment = Alignment.CenterHorizontally)
                 {
                     Text(
-                        text = "Customer: ${userNameString}\n" +
+                        text = "Customer: ${localUserNameTag}\n" +
                                 "Maintenance items placed: \n" +
                                 " ${fetchedMaintenance?.get("1") ?: ""} \n" +
                                 " ${fetchedMaintenance?.get("2") ?: ""} \n" +
